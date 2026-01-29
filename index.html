@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>RELICOR Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:#000;
+  color:#f5f5f5;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+}
+.box{
+  background:#111;
+  padding:32px;
+  border-radius:16px;
+  width:90%;
+  max-width:500px;
+  text-align:center;
+  box-shadow:0 0 40px rgba(212,175,55,.2);
+}
+h1{color:#d4af37;letter-spacing:3px}
+input,button{
+  width:100%;
+  padding:12px;
+  margin-top:14px;
+  border-radius:10px;
+  border:none;
+}
+input{
+  background:#0e0e0e;
+  color:#fff;
+  border:1px solid #333;
+}
+button{
+  background:linear-gradient(135deg,#d4af37,#ffcc66);
+  font-weight:bold;
+}
+.small{font-size:.85rem;opacity:.8;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="loginBox">
+  <h1>RELICOR</h1>
+  <p>Admin Login</p>
+  <input id="email" type="email" placeholder="Admin Email">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <div id="msg" class="small"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+/* 🔐 Firebase Config */
+const firebaseConfig = {
+  apiKey: "AIzaSyDGmtoIjXIHq7aIS4kg0t0luACJVVUm2SY",
+  authDomain: "relicor-c59ab.firebaseapp.com",
+  projectId: "relicor-c59ab",
+  storageBucket: "relicor-c59ab.firebasestorage.app",
+  messagingSenderId: "495480127481",
+  appId: "1:495480127481:web:bc445365ccad2cdf9d0728"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* 🔑 تسجيل الدخول */
+window.login = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const msg = document.getElementById("msg");
+  if(!email || !password){
+    msg.innerText = "Enter email and password";
+    return;
+  }
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+  }catch(e){
+    msg.innerText = "Login failed";
+  }
+};
+
+/* 🛡️ التحقق + Admin Panel */
+onAuthStateChanged(auth,user=>{
+  if(user){
+    document.body.innerHTML=`
+      <div style="
+        background:#000;
+        color:#f5f5f5;
+        font-family:Segoe UI;
+        min-height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+      ">
+        <div style="
+          background:#111;
+          padding:32px;
+          border-radius:16px;
+          text-align:center;
+          box-shadow:0 0 40px rgba(212,175,55,.2);
+          width:90%;
+          max-width:500px
+        ">
+          <h1 style="color:#d4af37;letter-spacing:3px">RELICOR Admin</h1>
+          <p>Logged in as:<br><b>${user.email}</b></p>
+          <h3>Add New Token</h3>
+          <input id="tokenInput" placeholder="Token ID (e.g. RELICOR-0001)">
+          <input id="ownerInput" placeholder="Owner Name">
+          <button onclick="addToken()">Add Token</button>
+          <div id="tokenMsg" class="small"></div>
+          <button style="margin-top:20px;" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    `;
+  }
+});
+
+/* 🚪 Logout */
+window.logout = async ()=>{
+  await signOut(auth);
+  location.reload();
+};
+
+/* ➕ إضافة رمز جديد */
+window.addToken = async ()=>{
+  const tokenId = document.getElementById("tokenInput").value.trim();
+  const owner = document.getElementById("ownerInput").value.trim();
+  const msg = document.getElementById("tokenMsg");
+  if(!tokenId || !owner){
+    msg.innerText = "Enter token ID and owner";
+    return;
+  }
+  try{
+    await setDoc(doc(db,"tokens",tokenId),{
+      owner: owner,
+      createdAt: new Date().toISOString()
+    });
+    msg.innerText = `Token ${tokenId} added ✅`;
+    document.getElementById("tokenInput").value="";
+    document.getElementById("ownerInput").value="";
+  }catch(e){
+    msg.innerText = "Failed to add token";
+  }
+};
+</script>
+
+</body>
+</html>
