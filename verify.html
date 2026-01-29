@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>RELICOR Token Verification</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+body{margin:0;font-family:Segoe UI;background:#000;color:#f5f5f5;display:flex;align-items:center;justify-content:center;height:100vh}
+.box{background:#111;padding:36px;border-radius:16px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 40px rgba(212,175,55,.15)}
+h1{color:#d4af37;letter-spacing:3px}
+input,button{width:100%;padding:12px;margin-top:16px;border-radius:10px;border:none}
+input{background:#0e0e0e;color:#fff;border:1px solid #333}
+button{background:linear-gradient(135deg,#d4af37,#ffcc66);font-weight:bold}
+.result{margin-top:20px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>RELICOR</h1>
+<p>Verify Token Ownership</p>
+<input id="token" placeholder="RELICOR-0001" />
+<button onclick="verify()">Verify</button>
+<div id="result" class="result"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyDGmtoIjXIHq7aIS4kg0t0luACJVVUm2SY",authDomain:"relicor-c59ab.firebaseapp.com",projectId:"relicor-c59ab"};
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+
+window.verify=async()=>{
+  const token=document.getElementById('token').value.trim();
+  const result=document.getElementById('result');
+  if(!token)return;
+  const snap=await getDoc(doc(db,'tokens',token));
+  if(snap.exists()){
+    const d=snap.data();
+    result.innerHTML=`✔ Valid Token<br>Owner: <b>${d.owner}</b>`;
+  }else{
+    result.innerHTML='✖ Token not found';
+  }
+};
+</script>
+</body>
+</html>
